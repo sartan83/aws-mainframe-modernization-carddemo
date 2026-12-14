@@ -8,7 +8,6 @@ import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.batch.core.step.builder.StepBuilder;
 import org.springframework.batch.item.ExecutionContext;
 import org.springframework.batch.repeat.RepeatStatus;
-import org.springframework.boot.autoconfigure.AutoConfigurationPackage;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -20,7 +19,6 @@ import java.nio.file.Path;
  * and {@code CREASTMT.JCL} + {@code TXT2PDF1.JCL} ({@code creastmtJob}).
  */
 @Configuration
-@AutoConfigurationPackage(basePackages = "com.carddemo.data")
 public class BatchStatementsJobConfig {
 
     public static final String PARAM_DATE = "parmDate";
