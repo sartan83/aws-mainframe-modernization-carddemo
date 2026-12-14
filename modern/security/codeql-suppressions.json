@@ -1,0 +1,12 @@
+[
+  {
+    "rule": "java/relative-path-command",
+    "path": "modern/carddemo-batch-posting/src/test/java/com/carddemo/batch/posting/GnuCobolGoldenParityTest.java",
+    "reason": "Test-only parity harness (never shipped): invokes 'which' and GnuCOBOL cobc from PATH during golden-master verification."
+  },
+  {
+    "rule": "java/relative-path-command",
+    "path": "modern/carddemo-batch-statements/src/test/java/com/carddemo/batch/statements/GnuCobolStatementParityTest.java",
+    "reason": "Test-only parity harness (never shipped): invokes 'which' and GnuCOBOL cobc from PATH during golden-master verification."
+  }
+]
