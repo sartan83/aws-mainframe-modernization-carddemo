@@ -1,0 +1,6 @@
+name: carddemo-codeql
+# Scope Java SAST to the Java 21 modernization; COBOL sources under app/ are excluded.
+paths:
+  - modern
+paths-ignore:
+  - "**/target/**"

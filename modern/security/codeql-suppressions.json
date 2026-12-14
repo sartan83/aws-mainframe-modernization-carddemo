@@ -1,0 +1,17 @@
+[
+  {
+    "rule": "java/relative-path-command",
+    "path": "modern/carddemo-batch-posting/src/test/java/com/carddemo/batch/posting/GnuCobolGoldenParityTest.java",
+    "reason": "Test-only parity harness (never shipped): invokes 'which' and GnuCOBOL cobc from PATH during golden-master verification."
+  },
+  {
+    "rule": "java/relative-path-command",
+    "path": "modern/carddemo-batch-statements/src/test/java/com/carddemo/batch/statements/GnuCobolStatementParityTest.java",
+    "reason": "Test-only parity harness (never shipped): invokes 'which' and GnuCOBOL cobc from PATH during golden-master verification."
+  },
+  {
+    "rule": "java/log-injection",
+    "path": "modern/carddemo-batch-orchestrator/src/main/java/com/carddemo/batch/orchestrator/FullBatchCycleService.java",
+    "reason": "False positive: line 301 is only reachable after jobName is validated as an existing Spring Batch Job bean in ApplicationContext (getBean(jobName, Job.class)), so it is constrained to static bean names without CR/LF or untrusted input."
+  }
+]

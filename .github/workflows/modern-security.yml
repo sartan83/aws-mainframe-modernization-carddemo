@@ -1,0 +1,212 @@
+# Security CI gates for the Java 21 modernization (modern/):
+#   1. Hardening checks (auth/session isolation, SQL parameterization, XSS & policy hygiene)
+#   2. OWASP Dependency-Check (CVSS >= 7 fail gate; NVD cache feed fallback when NVD_API_KEY is unset)
+#   3. CodeQL Java SAST (security-extended with documented SARIF suppression filtering)
+name: Modern Security CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: modern-security-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MAVEN_OPTS: -Xmx3g
+
+jobs:
+  security-hardening:
+    name: Security Hardening Checks (Auth/Session & SQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: modern/**/pom.xml
+
+      - name: Install reactor modules (skip tests)
+        run: mvn -f modern/pom.xml -B -q install -DskipTests
+
+      - name: Run auth/session and SQL parameterization hardening tests
+        run: mvn -f modern/security/pom.xml -B test
+
+      - name: Self-test SARIF suppression filter
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, sys, tempfile
+          with tempfile.TemporaryDirectory() as tmp:
+              sarif_path = os.path.join(tmp, "sample.sarif")
+              sample = {
+                  "version": "2.1.0",
+                  "runs": [{
+                      "tool": {"driver": {"name": "CodeQL", "rules": [
+                          {"id": "java/relative-path-command", "defaultConfiguration": {"level": "warning"}},
+                          {"id": "java/sql-injection", "defaultConfiguration": {"level": "error"}}
+                      ]}},
+                      "results": [{
+                          "ruleId": "java/relative-path-command",
+                          "locations": [{"physicalLocation": {
+                              "artifactLocation": {"uri": "modern/carddemo-batch-posting/src/test/java/com/carddemo/batch/posting/GnuCobolGoldenParityTest.java"},
+                              "region": {"startLine": 113}
+                          }}]
+                      }]
+                  }]
+              }
+              with open(sarif_path, "w") as fh:
+                  json.dump(sample, fh)
+              rc = subprocess.call([sys.executable, "modern/security/filter-sarif.py", tmp, "modern/security/codeql-suppressions.json"])
+              assert rc == 0, f"Expected exit 0 for suppressed finding, got {rc}"
+              filtered = json.load(open(sarif_path))
+              assert filtered["runs"][0]["results"] == [], "Suppressed finding was not stripped"
+
+              sample["runs"][0]["results"].append({
+                  "ruleId": "java/sql-injection",
+                  "locations": [{"physicalLocation": {
+                      "artifactLocation": {"uri": "modern/carddemo-app/src/main/java/Example.java"},
+                      "region": {"startLine": 42}
+                  }}]
+              })
+              with open(sarif_path, "w") as fh:
+                  json.dump(sample, fh)
+              rc = subprocess.call([sys.executable, "modern/security/filter-sarif.py", tmp, "modern/security/codeql-suppressions.json"])
+              assert rc == 1, f"Expected exit 1 for unsuppressed error finding, got {rc}"
+          print("filter-sarif.py self-test passed")
+          PY
+
+  dependency-check:
+    name: OWASP Dependency-Check (CVSS >= 7)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: modern/**/pom.xml
+
+      - name: Restore NVD database cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.dependency-check-data
+          key: nvd-feed-${{ github.run_id }}
+          restore-keys: nvd-feed-
+
+      - name: Install reactor modules (skip tests)
+        run: mvn -f modern/pom.xml -B -q install -DskipTests
+
+      # Use NVD API key if provided as a repository secret; otherwise fall back to the
+      # Dependency-Check project's NVD cache mirror to avoid unauthenticated NVD throttling.
+      - name: Update NVD database
+        timeout-minutes: 45
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: |
+          if [ -n "$NVD_API_KEY" ]; then
+            mvn -f modern/pom.xml -B -N org.owasp:dependency-check-maven:12.1.0:update-only \
+              -DdataDirectory="$HOME/.dependency-check-data" \
+              -DnvdApiKey="$NVD_API_KEY"
+          else
+            mvn -f modern/pom.xml -B -N org.owasp:dependency-check-maven:12.1.0:update-only \
+              -DdataDirectory="$HOME/.dependency-check-data" \
+              -DnvdDatafeedUrl=https://dependency-check.github.io/DependencyCheck_Builder/nvd_cache/
+          fi
+
+      - name: Save NVD database cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.dependency-check-data
+          key: nvd-feed-${{ github.run_id }}
+
+      - name: Run OWASP Dependency-Check (reactor aggregate)
+        run: >
+          mvn -f modern/pom.xml -B org.owasp:dependency-check-maven:12.1.0:aggregate
+          -DfailBuildOnCVSS=7
+          -DsuppressionFiles=${{ github.workspace }}/modern/security/dependency-check-suppressions.xml
+          -DautoUpdate=false
+          -DdataDirectory=$HOME/.dependency-check-data
+          -DossindexAnalyzerEnabled=false
+          -DretireJsAnalyzerEnabled=false
+          -DnodeAnalyzerEnabled=false
+          -DnodeAuditAnalyzerEnabled=false
+          -DassemblyAnalyzerEnabled=false
+          -Dformats=HTML,JSON,SARIF
+
+      - name: Upload Dependency-Check report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-check-report
+          path: modern/target/dependency-check-report.*
+          if-no-files-found: ignore
+
+  codeql:
+    name: CodeQL Java SAST (security-extended)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: modern/**/pom.xml
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: java-kotlin
+          build-mode: manual
+          queries: security-extended
+          config-file: ./modern/security/codeql-config.yml
+
+      - name: Build modern/ (reactor + security module)
+        run: |
+          mvn -f modern/pom.xml -B -q install -DskipTests
+          mvn -f modern/security/pom.xml -B -q test-compile
+
+      - name: Perform CodeQL Analysis (local SARIF output)
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: /language:java-kotlin
+          output: codeql-results
+          upload: never
+
+      - name: Filter documented suppressions and gate on error/warning alerts
+        run: python3 modern/security/filter-sarif.py codeql-results modern/security/codeql-suppressions.json
+
+      - name: Upload filtered SARIF to GitHub Code Scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: codeql-results
+          category: /language:java-kotlin
