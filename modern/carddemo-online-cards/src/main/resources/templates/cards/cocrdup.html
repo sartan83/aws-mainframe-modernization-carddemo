@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CardDemo - Update Credit Card Details (CCUP)</title>
+    <style>
+        body { font-family: 'Courier New', monospace; background: #0f172a; color: #e2e8f0; margin: 24px; }
+        .screen { max-width: 860px; margin: 0 auto; background: #020617; border: 1px solid #334155; padding: 20px; border-radius: 6px; }
+        .hdr { display: flex; justify-content: space-between; color: #60a5fa; font-size: 14px; margin-bottom: 4px; }
+        .hdr-title { color: #facc15; font-weight: bold; text-align: center; }
+        .subhdr { text-align: center; margin: 14px 0; font-weight: bold; color: #f8fafc; font-size: 16px; }
+        .field-row { margin: 10px 0; display: flex; align-items: center; gap: 12px; }
+        .field-row label { width: 210px; color: #2dd4bf; }
+        input[type="text"] { background: #0f172a; color: #4ade80; border: 1px solid #475569; padding: 4px 8px; font-family: inherit; }
+        input[readonly] { background: #1e293b; color: #94a3b8; }
+        .info-msg { color: #e2e8f0; text-align: center; margin: 14px 0; min-height: 20px; }
+        .success-msg { color: #4ade80; font-weight: bold; text-align: center; margin: 10px 0; }
+        .err-msg { color: #f87171; font-weight: bold; margin: 10px 0; min-height: 20px; }
+        .fkeys { display: flex; gap: 10px; margin-top: 16px; border-top: 1px solid #334155; padding-top: 12px; }
+        button { background: #1e293b; color: #facc15; border: 1px solid #475569; padding: 6px 14px; font-family: inherit; cursor: pointer; }
+        button:hover { background: #334155; }
+    </style>
+</head>
+<body>
+<div class="screen" id="cocrdup-screen">
+    <div class="hdr">
+        <span>Tran: <strong th:text="${tranId}">CCUP</strong></span>
+        <span class="hdr-title" th:text="${title01}">AWS Mainframe Modernization</span>
+        <span>Date: <span th:text="${currentDate}">01/01/26</span></span>
+    </div>
+    <div class="hdr">
+        <span>Prog: <strong th:text="${programName}">COCRDUPC</strong></span>
+        <span class="hdr-title" th:text="${title02}">CardDemo</span>
+        <span>Time: <span th:text="${currentTime}">00:00:00</span></span>
+    </div>
+
+    <div class="subhdr">Update Credit Card Details</div>
+
+    <form method="post" th:action="@{/ui/cocrdup}" hx-post="/ui/cocrdup" hx-target="#cocrdup-screen" hx-swap="outerHTML">
+        <input type="hidden" name="expiryDay" th:value="${card != null ? card.expiryDay : ''}"/>
+
+        <div class="field-row">
+            <label for="acctId">Account Number    :</label>
+            <input id="acctId" type="text" name="acctId" maxlength="11" th:value="${acctId}" th:readonly="${!keysEditable}"/>
+        </div>
+        <div class="field-row">
+            <label for="cardNum">Card Number       :</label>
+            <input id="cardNum" type="text" name="cardNum" maxlength="16" th:value="${cardNum}" th:readonly="${!keysEditable}"/>
+        </div>
+
+        <hr style="border-color: #1e293b; margin: 16px 0;"/>
+
+        <div class="field-row">
+            <label for="embossedName">Name on card      :</label>
+            <input id="embossedName" type="text" name="embossedName" maxlength="50" size="50"
+                   th:value="${card != null ? card.embossedName : ''}"
+                   th:readonly="${!detailsEditable}"/>
+        </div>
+        <div class="field-row">
+            <label for="activeStatus">Card Active Y/N   :</label>
+            <input id="activeStatus" type="text" name="activeStatus" maxlength="1" size="2"
+                   th:value="${card != null ? card.activeStatus : ''}"
+                   th:readonly="${!detailsEditable}"/>
+        </div>
+        <div class="field-row">
+            <label for="expiryMonth">Expiry Date       :</label>
+            <input id="expiryMonth" type="text" name="expiryMonth" maxlength="2" size="3"
+                   th:value="${card != null ? card.expiryMonth : ''}"
+                   th:readonly="${!detailsEditable}"/>
+            <span>/</span>
+            <input id="expiryYear" type="text" name="expiryYear" maxlength="4" size="5"
+                   th:value="${card != null ? card.expiryYear : ''}"
+                   th:readonly="${!detailsEditable}"/>
+        </div>
+
+        <div class="info-msg" th:text="${infoMessage}">Please enter Account and Card Number</div>
+        <div class="err-msg" th:if="${hasErrors}" th:text="${errorMessage}"></div>
+
+        <div class="fkeys">
+            <button type="submit" name="action" value="ENTER">ENTER=Process</button>
+            <button type="submit" name="action" value="PF5" th:if="${confirmPending}">F5=Save</button>
+            <button type="submit" name="action" value="PF12" th:if="${!keysEditable}">F12=Cancel</button>
+            <button type="submit" name="action" value="PF3">F3=Exit</button>
+        </div>
+    </form>
+</div>
+</body>
+</html>
