@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${title02 + ' - ' + screenTitle}">CardDemo - Bill Payment</title>
+    <style>
+        body {
+            background-color: #0b0f14;
+            color: #d7e2ec;
+            font-family: "Courier New", Courier, monospace;
+            margin: 0;
+            padding: 24px;
+        }
+        .cics-screen {
+            max-width: 820px;
+            margin: 0 auto;
+            background-color: #111822;
+            border: 1px solid #2b3a4d;
+            border-radius: 6px;
+            padding: 20px 28px;
+        }
+        .cics-header {
+            display: grid;
+            grid-template-columns: 160px 1fr 160px;
+            gap: 4px 12px;
+            margin-bottom: 18px;
+            font-size: 14px;
+        }
+        .hdr-meta { color: #5dade2; }
+        .hdr-title { color: #f4d03f; text-align: center; font-weight: bold; }
+        .hdr-right { color: #5dade2; text-align: right; }
+        .screen-title {
+            text-align: center;
+            color: #ffffff;
+            font-weight: bold;
+            font-size: 16px;
+            margin: 12px 0 20px 0;
+        }
+        .form-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 14px 0;
+        }
+        .label-green { color: #58d68d; }
+        .label-turquoise { color: #48c9b0; }
+        .balance-value { color: #5dade2; font-weight: bold; min-width: 150px; }
+        .divider {
+            border: none;
+            border-top: 1px dashed #f4d03f;
+            margin: 18px 0;
+        }
+        input[type="text"] {
+            background-color: #0b0f14;
+            color: #58d68d;
+            border: none;
+            border-bottom: 2px solid #58d68d;
+            font-family: inherit;
+            font-size: 15px;
+            padding: 4px 6px;
+            outline: none;
+        }
+        input[type="text"]:focus {
+            border-bottom-color: #f4d03f;
+        }
+        .input-acct { width: 140px; }
+        .input-confirm { width: 28px; text-align: center; text-transform: uppercase; }
+        .errmsg {
+            min-height: 22px;
+            margin-top: 28px;
+            font-weight: bold;
+        }
+        .msg-ERROR { color: #ec7063; }
+        .msg-SUCCESS { color: #58d68d; }
+        .msg-INFO { color: #f4d03f; }
+        .msg-WARNING { color: #f5b041; }
+        .pf-footer {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid #2b3a4d;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            color: #f4d03f;
+        }
+        .pf-btn {
+            background-color: #1c2836;
+            color: #f4d03f;
+            border: 1px solid #3c526b;
+            border-radius: 4px;
+            padding: 6px 14px;
+            font-family: inherit;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .pf-btn:hover { background-color: #263648; }
+    </style>
+</head>
+<body>
+<div id="billpay-screen" class="cics-screen" th:fragment="billpay-screen">
+    <div class="cics-header">
+        <div class="hdr-meta">Tran: <span id="trnName" th:text="${trnName}">CB00</span></div>
+        <div class="hdr-title" id="title01" th:text="${title01}">AWS Mainframe Modernization</div>
+        <div class="hdr-right">Date: <span id="curDate" th:text="${curDate}">12/14/26</span></div>
+
+        <div class="hdr-meta">Prog: <span id="pgmName" th:text="${pgmName}">COBIL00C</span></div>
+        <div class="hdr-title" id="title02" th:text="${title02}">CardDemo</div>
+        <div class="hdr-right">Time: <span id="curTime" th:text="${curTime}">00:00:00</span></div>
+    </div>
+
+    <div class="screen-title" th:text="${screenTitle}">Bill Payment</div>
+
+    <form method="post"
+          th:action="@{/ui/cobil00}"
+          hx-post="/ui/cobil00"
+          hx-target="#billpay-screen"
+          hx-swap="outerHTML">
+        <div class="form-row">
+            <label for="acctId" class="label-green">Enter Acct ID:</label>
+            <input id="acctId"
+                   name="acctId"
+                   type="text"
+                   maxlength="11"
+                   class="input-acct"
+                   th:value="${acctId}"
+                   th:attr="autofocus=${focusField == 'acctId' ? 'autofocus' : null}"/>
+        </div>
+
+        <hr class="divider"/>
+
+        <div class="form-row">
+            <span class="label-turquoise">Your current balance is:</span>
+            <span id="curBal" class="balance-value" th:text="${formattedBalance}"></span>
+        </div>
+
+        <div class="form-row">
+            <label for="confirm" class="label-turquoise">Do you want to pay your balance now. Please confirm:</label>
+            <input id="confirm"
+                   name="confirm"
+                   type="text"
+                   maxlength="1"
+                   class="input-confirm"
+                   th:value="${confirm}"
+                   th:attr="autofocus=${focusField == 'confirm' ? 'autofocus' : null}"/>
+            <span>(Y/N)</span>
+        </div>
+
+        <div id="errmsg"
+             class="errmsg"
+             th:classappend="${' msg-' + messageSeverity}"
+             th:text="${message}"></div>
+
+        <div class="pf-footer">
+            <button type="submit" name="action" value="ENTER" class="pf-btn">ENTER=Continue</button>
+            <button type="submit" name="action" value="PF3" class="pf-btn" formnovalidate="formnovalidate" hx-boost="false">F3=Back</button>
+            <button type="submit" name="action" value="PF4" class="pf-btn" formnovalidate="formnovalidate">F4=Clear</button>
+        </div>
+    </form>
+</div>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>CardDemo - Delete User (COUSR03)</title>
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+</head>
+<body>
+<div id="screen-container" th:fragment="screen" class="bms-screen" data-map="COUSR3A" data-tran="CU03">
+    <header class="bms-header">
+        <div>
+            <span>Tran: <strong th:text="${header.tranId}">CU03</strong></span>
+            <span th:text="${header.title01}">AWS Mainframe Modernization</span>
+            <span>Date: <strong th:text="${header.curDate}">01/01/26</strong></span>
+        </div>
+        <div>
+            <span>Prog: <strong th:text="${header.pgmName}">COUSR03C</strong></span>
+            <span th:text="${header.title02}">CardDemo</span>
+            <span>Time: <strong th:text="${header.curTime}">00:00:00</strong></span>
+        </div>
+    </header>
+
+    <h2>Delete User</h2>
+
+    <form method="post" th:action="@{/ui/cousr03}"
+          hx-post="/ui/cousr03" hx-target="#screen-container" hx-swap="outerHTML">
+        <div class="bms-field">
+            <label for="userId">Enter User ID:</label>
+            <input id="userId" name="userId" type="text" maxlength="8" th:value="${user.userId}"/>
+        </div>
+
+        <hr/>
+
+        <div class="bms-field">
+            <label for="firstName">First Name:</label>
+            <input id="firstName" name="firstName" type="text" readonly="readonly" th:value="${user.firstName}"/>
+        </div>
+        <div class="bms-field">
+            <label for="lastName">Last Name:</label>
+            <input id="lastName" name="lastName" type="text" readonly="readonly" th:value="${user.lastName}"/>
+        </div>
+        <div class="bms-field">
+            <label for="userType">User Type:</label>
+            <input id="userType" name="userType" type="text" readonly="readonly" th:value="${user.userType}"/>
+            <span>(A=Admin, U=User)</span>
+        </div>
+
+        <div class="bms-message" th:if="${screen.message != null and !screen.message.isEmpty()}"
+             th:attr="data-severity=${screen.messageSeverity}"
+             th:text="${screen.message}"></div>
+
+        <footer class="bms-pfkeys">
+            <button type="submit" name="action" value="enter">ENTER=Fetch</button>
+            <button type="submit" name="action" value="pf3">F3=Back</button>
+            <button type="submit" name="action" value="pf4">F4=Clear</button>
+            <button type="submit" name="action" value="pf5">F5=Delete</button>
+        </footer>
+    </form>
+</div>
+</body>
+</html>
