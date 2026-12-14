@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>CardDemo - Update Account (CAUP)</title>
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+    <style>
+        body { font-family: 'Courier New', monospace; background: #0f172a; color: #e2e8f0; margin: 0; padding: 1.5rem; }
+        .screen { max-width: 1020px; margin: 0 auto; background: #1e293b; border: 1px solid #334155; border-radius: 6px; padding: 1.25rem 1.5rem; }
+        .header-row { display: flex; justify-content: space-between; font-size: 0.9rem; color: #94a3b8; }
+        .title { text-align: center; color: #f8fafc; font-weight: bold; }
+        .subtitle { text-align: center; color: #38bdf8; font-size: 1.1rem; margin: 0.75rem 0; }
+        .section { margin-top: 1rem; border-top: 1px solid #334155; padding-top: 0.75rem; }
+        .section-title { color: #38bdf8; font-weight: bold; margin-bottom: 0.5rem; }
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem 1.5rem; }
+        .field { display: flex; flex-direction: column; gap: 0.2rem; }
+        .field label { color: #94a3b8; font-size: 0.85rem; }
+        .inline-inputs { display: flex; gap: 0.3rem; align-items: center; }
+        input[type="text"] { background: #0f172a; color: #f8fafc; border: 1px solid #475569; padding: 0.3rem 0.45rem; font-family: inherit; }
+        input.error-input { border-color: #ef4444; background: #2c1518; }
+        .field-error { color: #fca5a5; font-size: 0.8rem; }
+        .search-bar { display: flex; gap: 0.75rem; align-items: center; justify-content: center; margin: 0.75rem 0; }
+        .actions { margin-top: 1rem; display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+        button { background: #0284c7; color: #fff; border: none; padding: 0.4rem 0.9rem; cursor: pointer; font-family: inherit; border-radius: 3px; }
+        button.save { background: #16a34a; }
+        button.cancel { background: #d97706; }
+        button.secondary { background: #475569; }
+        .msg { margin-top: 1rem; padding: 0.5rem 0.75rem; border-radius: 4px; font-weight: bold; }
+        .msg-info { background: #1e3a5f; color: #bae6fd; }
+        .msg-success { background: #14532d; color: #bbf7d0; }
+        .msg-error { background: #7f1d1d; color: #fecaca; }
+        .footer { margin-top: 1rem; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #334155; padding-top: 0.75rem; color: #94a3b8; }
+    </style>
+</head>
+<body>
+<div id="screen-content" class="screen" th:fragment="screenContent">
+    <div class="header-row">
+        <span>Tran: <strong th:text="${fields['tranId']}">CAUP</strong></span>
+        <span class="title" th:text="${fields['title01']}">AWS Mainframe Modernization</span>
+        <span>Date: <strong th:text="${fields['currentDate']}">01/01/26</strong></span>
+    </div>
+    <div class="header-row">
+        <span>Prog: <strong th:text="${fields['programName']}">COACTUPC</strong></span>
+        <span class="title" th:text="${fields['title02']}">CardDemo</span>
+        <span>Time: <strong th:text="${fields['currentTime']}">00:00:00</strong></span>
+    </div>
+
+    <div class="subtitle">Update Account</div>
+
+    <form method="post" th:action="@{/ui/coactup/fetch}"
+          hx-post="/ui/coactup/fetch" hx-target="#screen-content" hx-swap="outerHTML"
+          class="search-bar">
+        <label for="fetchAcctId">Account Number :</label>
+        <input id="fetchAcctId" name="acctId" type="text" maxlength="11" th:value="${form.acctId}" placeholder="11-digit Account ID"/>
+        <button type="submit">Fetch Account</button>
+    </form>
+
+    <div th:if="${fields['action'] != 'DETAILS_NOT_FETCHED'}">
+        <form method="post" th:action="@{/ui/coactup/validate}" th:object="${form}"
+              hx-post="/ui/coactup/validate" hx-target="#screen-content" hx-swap="outerHTML">
+            <input type="hidden" th:field="*{acctId}"/>
+            <input type="hidden" th:field="*{custId}"/>
+
+            <div class="section">
+                <div class="section-title">Account Details</div>
+                <div class="grid">
+                    <div class="field">
+                        <label for="activeStatus">Active Y/N</label>
+                        <input id="activeStatus" type="text" maxlength="1" th:field="*{activeStatus}"
+                               th:classappend="${fieldErrorMap.containsKey('activeStatus')} ? 'error-input' : ''"/>
+                        <span class="field-error" th:if="${fieldErrorMap.containsKey('activeStatus')}" th:text="${fieldErrorMap['activeStatus']}"></span>
+                    </div>
+                    <div class="field">
+                        <label for="groupId">Account Group</label>
+                        <input id="groupId" type="text" maxlength="10" th:field="*{groupId}"/>
+                    </div>
+                    <div class="field">
+                        <label for="creditLimit">Credit Limit</label>
+                        <input id="creditLimit" type="text" th:field="*{creditLimit}"
+                               th:classappend="${fieldErrorMap.containsKey('creditLimit')} ? 'error-input' : ''"/>
+                        <span class="field-error" th:if="${fieldErrorMap.containsKey('creditLimit')}" th:text="${fieldErrorMap['creditLimit']}"></span>
+                    </div>
+                    <div class="field">
+                        <label for="cashCreditLimit">Cash Credit Limit</label>
+                        <input id="cashCreditLimit" type="text" th:field="*{cashCreditLimit}"
+                               th:classappend="${fieldErrorMap.containsKey('cashCreditLimit')} ? 'error-input' : ''"/>
+                        <span class="field-error" th:if="${fieldErrorMap.containsKey('cashCreditLimit')}" th:text="${fieldErrorMap['cashCreditLimit']}"></span>
+                    </div>
+                    <div class="field">
+                        <label for="currBal">Current Balance</label>
+                        <input id="currBal" type="text" th:field="*{currBal}"
+                               th:classappend="${fieldErrorMap.containsKey('currBal')} ? 'error-input' : ''"/>
+                        <span class="field-error" th:if="${fieldErrorMap.containsKey('currBal')}" th:text="${fieldErrorMap['currBal']}"></span>
+                    </div>
+                    <div class="field">
+                        <label for="currCycCredit">Current Cycle Credit</label>
+                        <input id="currCycCredit" type="text" th:field="*{currCycCredit}"
+                               th:classappend="${fieldErrorMap.containsKey('currCycCredit')} ? 'error-input' : ''"/>
+                        <span class="field-error" th:if="${fieldErrorMap.containsKey('currCycCredit')}" th:text="${fieldErrorMap['currCycCredit']}"></span>
+                    </div>
+                    <div class="field">
+                        <label for="currCycDebit">Current Cycle Debit</label>
+                        <input id="currCycDebit" type="text" th:field="*{currCycDebit}"
+                               th:classappend="${fieldErrorMap.containsKey('currCycDebit')} ? 'error-input' : ''"/>
+                        <span class="field-error" th:if="${fieldErrorMap.containsKey('currCycDebit')}" th:text="${fieldErrorMap['currCycDebit']}"></span>
+                    </div>
+                    <div class="field">
+                        <label>Opened (YYYY-MM-DD)</label>
+                        <div class="inline-inputs">
+                            <input type="text" size="4" maxlength="4" th:field="*{openYear}"/>-
+                            <input type="text" size="2" maxlength="2" th:field="*{openMonth}"/>-
+                            <input type="text" size="2" maxlength="2" th:field="*{openDay}"/>
+                        </div>
+                        <span class="field-error" th:if="${fieldErrorMap.containsKey('openDate')}" th:text="${fieldErrorMap['openDate']}"></span>
+                    </div>
+                    <div class="field">
+                        <label>Expiry (YYYY-MM-DD)</label>
+                        <div class="inline-inputs">
+                            <input type="text" size="4" maxlength="4" th:field="*{expYear}"/>-
+                            <input type="text" size="2" maxlength="2" th:field="*{expMonth}"/>-
+                            <input type="text" size="2" maxlength="2" th:field="*{expDay}"/>
+                        </div>
+                        <span class="field-error" th:if="${fieldErrorMap.containsKey('expirationDate')}" th:text="${fieldErrorMap['expirationDate']}"></span>
+                    </div>
+                    <div class="field">
+                        <label>Reissue (YYYY-MM-DD)</label>
+                        <div class="inline-inputs">
+                            <input type="text" size="4" maxlength="4" th:field="*{reissueYear}"/>-
+                            <input type="text" size="2" maxlength="2" th:field="*{reissueMonth}"/>-
+                            <input type="text" size="2" maxlength="2" th:field="*{reissueDay}"/>
+                        </div>
+                        <span class="field-error" th:if="${fieldErrorMap.containsKey('reissueDate')}" th:text="${fieldErrorMap['reissueDate']}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Customer Details (Customer ID: <span th:text="${form.custId}"></span>)</div>
+                <div class="grid">
+                    <div class="field">
+                        <label>SSN (XXX-XX-XXXX)</label>
+                        <div class="inline-inputs">
+                            <input type="text" size="3" maxlength="3" th:field="*{ssn1}"/>-
+                            <input type="text" size="2" maxlength="2" th:field="*{ssn2}"/>-
+                            <input type="text" size="4" maxlength="4" th:field="*{ssn3}"/>
+                        </div>
+                        <span class="field-error" th:if="${fieldErrorMap.containsKey('ssn')}" th:text="${fieldErrorMap['ssn']}"></span>
+                    </div>
+                    <div class="field">
+                        <label>Date of Birth (YYYY-MM-DD)</label>
+                        <div class="inline-inputs">
+                            <input type="text" size="4" maxlength="4" th:field="*{dobYear}"/>-
+                            <input type="text" size="2" maxlength="2" th:field="*{dobMonth}"/>-
+                            <input type="text" size="2" maxlength="2" th:field="*{dobDay}"/>
+                        </div>
+                        <span class="field-error" th:if="${fieldErrorMap.containsKey('dob')}" th:text="${fieldErrorMap['dob']}"></span>
+                    </div>
+                    <div class="field">
+                        <label for="ficoScore">FICO Score</label>
+                        <input id="ficoScore" type="text" maxlength="3" th:field="*{ficoScore}"/>
+                        <span class="field-error" th:if="${fieldErrorMap.containsKey('ficoScore')}" th:text="${fieldErrorMap['ficoScore']}"></span>
+                    </div>
+                    <div class="field">
+                        <label for="priCardHolderInd">Primary Card Holder Y/N</label>
+                        <input id="priCardHolderInd" type="text" maxlength="1" th:field="*{priCardHolderInd}"/>
+                        <span class="field-error" th:if="${fieldErrorMap.containsKey('priCardHolderInd')}" th:text="${fieldErrorMap['priCardHolderInd']}"></span>
+                    </div>
+                    <div class="field">
+                        <label for="firstName">First Name</label>
+                        <input id="firstName" type="text" maxlength="25" th:field="*{firstName}"/>
+                        <span class="field-error" th:if="${fieldErrorMap.containsKey('firstName')}" th:text="${fieldErrorMap['firstName']}"></span>
+                    </div>
+                    <div class="field">
+                        <label for="middleName">Middle Name</label>
+                        <input id="middleName" type="text" maxlength="25" th:field="*{middleName}"/>
+                        <span class="field-error" th:if="${fieldErrorMap.containsKey('middleName')}" th:text="${fieldErrorMap['middleName']}"></span>
+                    </div>
+                    <div class="field">
+                        <label for="lastName">Last Name</label>
+                        <input id="lastName" type="text" maxlength="25" th:field="*{lastName}"/>
+                        <span class="field-error" th:if="${fieldErrorMap.containsKey('lastName')}" th:text="${fieldErrorMap['lastName']}"></span>
+                    </div>
+                    <div class="field">
+                        <label for="govtIssuedId">Govt Issued Id</label>
+                        <input id="govtIssuedId" type="text" maxlength="20" th:field="*{govtIssuedId}"/>
+                    </div>
+                    <div class="field">
+                        <label for="addrLine1">Address Line 1</label>
+                        <input id="addrLine1" type="text" maxlength="50" th:field="*{addrLine1}"/>
+                        <span class="field-error" th:if="${fieldErrorMap.containsKey('addrLine1')}" th:text="${fieldErrorMap['addrLine1']}"></span>
+                    </div>
+                    <div class="field">
+                        <label for="addrState">State</label>
+                        <input id="addrState" type="text" maxlength="2" th:field="*{addrState}"/>
+                        <span class="field-error" th:if="${fieldErrorMap.containsKey('addrState')}" th:text="${fieldErrorMap['addrState']}"></span>
+                    </div>
+                    <div class="field">
+                        <label for="addrLine2">Address Line 2</label>
+                        <input id="addrLine2" type="text" maxlength="50" th:field="*{addrLine2}"/>
+                    </div>
+                    <div class="field">
+                        <label for="addrZip">Zip</label>
+                        <input id="addrZip" type="text" maxlength="5" th:field="*{addrZip}"/>
+                        <span class="field-error" th:if="${fieldErrorMap.containsKey('addrZip')}" th:text="${fieldErrorMap['addrZip']}"></span>
+                    </div>
+                    <div class="field">
+                        <label for="addrLine3">City</label>
+                        <input id="addrLine3" type="text" maxlength="50" th:field="*{addrLine3}"/>
+                        <span class="field-error" th:if="${fieldErrorMap.containsKey('addrLine3')}" th:text="${fieldErrorMap['addrLine3']}"></span>
+                    </div>
+                    <div class="field">
+                        <label for="addrCountry">Country</label>
+                        <input id="addrCountry" type="text" maxlength="3" th:field="*{addrCountry}"/>
+                        <span class="field-error" th:if="${fieldErrorMap.containsKey('addrCountry')}" th:text="${fieldErrorMap['addrCountry']}"></span>
+                    </div>
+                    <div class="field">
+                        <label>Phone 1</label>
+                        <div class="inline-inputs">
+                            (<input type="text" size="3" maxlength="3" th:field="*{phone1A}"/>)
+                            <input type="text" size="3" maxlength="3" th:field="*{phone1B}"/>-
+                            <input type="text" size="4" maxlength="4" th:field="*{phone1C}"/>
+                        </div>
+                        <span class="field-error" th:if="${fieldErrorMap.containsKey('phoneNum1')}" th:text="${fieldErrorMap['phoneNum1']}"></span>
+                    </div>
+                    <div class="field">
+                        <label>Phone 2</label>
+                        <div class="inline-inputs">
+                            (<input type="text" size="3" maxlength="3" th:field="*{phone2A}"/>)
+                            <input type="text" size="3" maxlength="3" th:field="*{phone2B}"/>-
+                            <input type="text" size="4" maxlength="4" th:field="*{phone2C}"/>
+                        </div>
+                        <span class="field-error" th:if="${fieldErrorMap.containsKey('phoneNum2')}" th:text="${fieldErrorMap['phoneNum2']}"></span>
+                    </div>
+                    <div class="field">
+                        <label for="eftAccountId">EFT Account Id</label>
+                        <input id="eftAccountId" type="text" maxlength="10" th:field="*{eftAccountId}"/>
+                        <span class="field-error" th:if="${fieldErrorMap.containsKey('eftAccountId')}" th:text="${fieldErrorMap['eftAccountId']}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button type="submit">ENTER=Process</button>
+            </div>
+        </form>
+
+        <div class="actions">
+            <form th:if="${fields['canSave']}" method="post" th:action="@{/ui/coactup/save}"
+                  hx-post="/ui/coactup/save" hx-target="#screen-content" hx-swap="outerHTML" style="margin:0;">
+                <button type="submit" class="save">F5=Save</button>
+            </form>
+            <form th:if="${fields['canCancel']}" method="post" th:action="@{/ui/coactup/cancel}"
+                  hx-post="/ui/coactup/cancel" hx-target="#screen-content" hx-swap="outerHTML" style="margin:0;">
+                <button type="submit" class="cancel">F12=Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <div th:if="${screen != null and screen.message != null and !screen.message.isEmpty()}"
+         th:class="${screen.messageSeverity.name() == 'ERROR'} ? 'msg msg-error' : (${screen.messageSeverity.name() == 'SUCCESS'} ? 'msg msg-success' : 'msg msg-info')"
+         th:text="${screen.message}">
+    </div>
+
+    <div class="footer">
+        <span>ENTER=Process  F3=Exit  <span th:if="${fields['canSave']}">F5=Save  </span><span th:if="${fields['canCancel']}">F12=Cancel</span></span>
+        <form method="post" th:action="@{/ui/coactup/exit}" style="margin:0;">
+            <button type="submit" class="secondary">F3=Exit</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>
