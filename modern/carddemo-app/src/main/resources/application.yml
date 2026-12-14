@@ -1,6 +1,13 @@
+server:
+  port: ${SERVER_PORT:8080}
+
 spring:
   application:
     name: carddemo
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/carddemo}
+    username: ${SPRING_DATASOURCE_USERNAME:carddemo}
+    password: ${SPRING_DATASOURCE_PASSWORD:carddemo}
   jpa:
     open-in-view: false
     hibernate:
@@ -10,6 +17,19 @@ spring:
   batch:
     job:
       enabled: false
+    jdbc:
+      initialize-schema: always
+
+carddemo:
+  features:
+    pending-auth-installed: ${CARDDEMO_PENDING_AUTH_INSTALLED:true}
+  loader:
+    enabled: ${CARDDEMO_LOADER_ENABLED:false}
+    format: ${CARDDEMO_LOADER_FORMAT:EBCDIC}
+    repo-root: ${CARDDEMO_LOADER_REPO_ROOT:}
+    clean-before-load: ${CARDDEMO_LOADER_CLEAN_BEFORE_LOAD:false}
+  batch:
+    gdg-base-dir: ${CARDDEMO_BATCH_GDG_BASE_DIR:${java.io.tmpdir}/carddemo-gdg}
 
 management:
   endpoints:
@@ -19,3 +39,12 @@ management:
   endpoint:
     health:
       show-details: always
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: CardDemo Modern
+    description: Java 21 / Spring Boot 3 modular monolith migration of AWS CardDemo
+    version: 0.1.0-SNAPSHOT
