@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>CardDemo - Transaction Reports (CORPT00)</title>
+    <style>
+        body { font-family: monospace; background: #0d1117; color: #e6edf3; margin: 24px; }
+        .screen { max-width: 960px; margin: 0 auto; border: 1px solid #30363d; padding: 16px 20px; background: #161b22; }
+        .header { display: flex; justify-content: space-between; color: #58a6ff; margin-bottom: 12px; }
+        .titles { text-align: center; color: #d29922; font-weight: bold; }
+        .screen-title { text-align: center; margin: 12px 0; font-size: 1.1em; font-weight: bold; }
+        .option-row { margin: 10px 0; display: flex; align-items: center; gap: 10px; color: #39c5cf; }
+        .date-row { margin: 8px 0 8px 36px; display: flex; align-items: center; gap: 6px; color: #39c5cf; }
+        input[type="text"] { background: #0d1117; color: #3fb950; border: 1px solid #30363d; padding: 4px 6px; font-family: monospace; }
+        .flag-input { width: 24px; text-align: center; }
+        .mm-dd { width: 32px; text-align: center; }
+        .yyyy { width: 52px; text-align: center; }
+        .hint { color: #58a6ff; }
+        .msg-ERROR { color: #f85149; font-weight: bold; margin: 12px 0; min-height: 1.2em; }
+        .msg-SUCCESS { color: #3fb950; font-weight: bold; margin: 12px 0; min-height: 1.2em; }
+        .msg-INFO { color: #d29922; margin: 12px 0; min-height: 1.2em; }
+        .pf-keys { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+        button { background: #21262d; color: #d29922; border: 1px solid #30363d; padding: 6px 12px; font-family: monospace; cursor: pointer; }
+        button:hover { background: #30363d; }
+    </style>
+</head>
+<body>
+<div class="screen" id="corpt00-screen">
+    <div class="header">
+        <div>
+            <div>Tran: <span th:text="${tranName}">CR00</span></div>
+            <div>Prog: <span th:text="${pgmName}">CORPT00C</span></div>
+        </div>
+        <div class="titles">
+            <div th:text="${title01}">AWS Mainframe Modernization</div>
+            <div th:text="${title02}">CardDemo</div>
+        </div>
+        <div>
+            <div>Date: <span th:text="${curDate}">01/01/26</span></div>
+            <div>Time: <span th:text="${curTime}">00:00:00</span></div>
+        </div>
+    </div>
+
+    <div class="screen-title">Transaction Reports</div>
+
+    <form method="post" th:action="@{/ui/corpt00}" th:object="${form}" hx-post="/ui/corpt00" hx-target="#corpt00-screen" hx-swap="outerHTML">
+        <div class="option-row">
+            <input type="text" class="flag-input" id="monthly" th:field="*{monthly}" maxlength="1"/>
+            <label for="monthly">Monthly (Current Month)</label>
+        </div>
+
+        <div class="option-row">
+            <input type="text" class="flag-input" id="yearly" th:field="*{yearly}" maxlength="1"/>
+            <label for="yearly">Yearly (Current Year)</label>
+        </div>
+
+        <div class="option-row">
+            <input type="text" class="flag-input" id="custom" th:field="*{custom}" maxlength="1"/>
+            <label for="custom">Custom (Date Range)</label>
+        </div>
+
+        <div class="date-row">
+            <span style="min-width: 110px;">Start Date :</span>
+            <input type="text" class="mm-dd" id="startMonth" th:field="*{startMonth}" maxlength="2" aria-label="Start Month"/> /
+            <input type="text" class="mm-dd" id="startDay" th:field="*{startDay}" maxlength="2" aria-label="Start Day"/> /
+            <input type="text" class="yyyy" id="startYear" th:field="*{startYear}" maxlength="4" aria-label="Start Year"/>
+            <span class="hint">(MM/DD/YYYY)</span>
+        </div>
+
+        <div class="date-row">
+            <span style="min-width: 110px;">End Date :</span>
+            <input type="text" class="mm-dd" id="endMonth" th:field="*{endMonth}" maxlength="2" aria-label="End Month"/> /
+            <input type="text" class="mm-dd" id="endDay" th:field="*{endDay}" maxlength="2" aria-label="End Day"/> /
+            <input type="text" class="yyyy" id="endYear" th:field="*{endYear}" maxlength="4" aria-label="End Year"/>
+            <span class="hint">(MM/DD/YYYY)</span>
+        </div>
+
+        <div class="option-row" style="margin-top: 18px;">
+            <label for="confirm">The Report will be submitted for printing. Please confirm:</label>
+            <input type="text" class="flag-input" id="confirm" th:field="*{confirm}" maxlength="1"/>
+            <span>(Y/N)</span>
+        </div>
+
+        <div id="errmsg" th:class="${'msg-' + messageSeverity}" th:text="${message}"></div>
+
+        <div class="pf-keys">
+            <button type="submit" name="action" value="enter">ENTER=Continue</button>
+            <button type="submit" name="action" value="pf3">F3=Back</button>
+        </div>
+    </form>
+</div>
+</body>
+</html>
