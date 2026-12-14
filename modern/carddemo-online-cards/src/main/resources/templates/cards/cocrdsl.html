@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CardDemo - View Credit Card Detail (CCDL)</title>
+    <style>
+        body { font-family: 'Courier New', monospace; background: #0f172a; color: #e2e8f0; margin: 24px; }
+        .screen { max-width: 860px; margin: 0 auto; background: #020617; border: 1px solid #334155; padding: 20px; border-radius: 6px; }
+        .hdr { display: flex; justify-content: space-between; color: #60a5fa; font-size: 14px; margin-bottom: 4px; }
+        .hdr-title { color: #facc15; font-weight: bold; text-align: center; }
+        .subhdr { text-align: center; margin: 14px 0; font-weight: bold; color: #f8fafc; font-size: 16px; }
+        .field-row { margin: 10px 0; display: flex; align-items: center; gap: 12px; }
+        .field-row label { width: 210px; color: #2dd4bf; }
+        input[type="text"] { background: #0f172a; color: #4ade80; border: 1px solid #475569; padding: 4px 8px; font-family: inherit; }
+        .readonly-val { color: #f8fafc; border-bottom: 1px solid #475569; padding: 2px 6px; min-width: 40px; display: inline-block; }
+        .info-msg { color: #e2e8f0; text-align: center; margin: 14px 0; min-height: 20px; }
+        .err-msg { color: #f87171; font-weight: bold; margin: 10px 0; min-height: 20px; }
+        .fkeys { display: flex; gap: 10px; margin-top: 16px; border-top: 1px solid #334155; padding-top: 12px; }
+        button { background: #1e293b; color: #facc15; border: 1px solid #475569; padding: 6px 14px; font-family: inherit; cursor: pointer; }
+        button:hover { background: #334155; }
+    </style>
+</head>
+<body>
+<div class="screen" id="cocrdsl-screen">
+    <div class="hdr">
+        <span>Tran: <strong th:text="${tranId}">CCDL</strong></span>
+        <span class="hdr-title" th:text="${title01}">AWS Mainframe Modernization</span>
+        <span>Date: <span th:text="${currentDate}">01/01/26</span></span>
+    </div>
+    <div class="hdr">
+        <span>Prog: <strong th:text="${programName}">COCRDSLC</strong></span>
+        <span class="hdr-title" th:text="${title02}">CardDemo</span>
+        <span>Time: <span th:text="${currentTime}">00:00:00</span></span>
+    </div>
+
+    <div class="subhdr">View Credit Card Detail</div>
+
+    <form method="post" th:action="@{/ui/cocrdsl}" hx-post="/ui/cocrdsl" hx-target="#cocrdsl-screen" hx-swap="outerHTML">
+        <div class="field-row">
+            <label for="acctId">Account Number    :</label>
+            <input id="acctId" type="text" name="acctId" maxlength="11" th:value="${acctId}" placeholder="11 digits"/>
+        </div>
+        <div class="field-row">
+            <label for="cardNum">Card Number       :</label>
+            <input id="cardNum" type="text" name="cardNum" maxlength="16" th:value="${cardNum}" placeholder="16 digits"/>
+        </div>
+
+        <hr style="border-color: #1e293b; margin: 16px 0;"/>
+
+        <div class="field-row">
+            <label>Name on card      :</label>
+            <span class="readonly-val" id="crdName" th:text="${card != null ? card.embossedName : ''}"></span>
+        </div>
+        <div class="field-row">
+            <label>Card Active Y/N   :</label>
+            <span class="readonly-val" id="crdStcd" th:text="${card != null ? card.activeStatus : ''}"></span>
+        </div>
+        <div class="field-row">
+            <label>Expiry Date       :</label>
+            <span class="readonly-val" id="expMon" th:text="${card != null ? card.expiryMonth : ''}"></span>
+            <span>/</span>
+            <span class="readonly-val" id="expYear" th:text="${card != null ? card.expiryYear : ''}"></span>
+        </div>
+
+        <div class="info-msg" th:text="${infoMessage}">Please enter Account and Card Number</div>
+        <div class="err-msg" th:if="${hasErrors}" th:text="${screen.message}"></div>
+
+        <div class="fkeys">
+            <button type="submit" name="action" value="ENTER">ENTER=Search Cards</button>
+            <button type="submit" name="action" value="PF3">F3=Exit</button>
+        </div>
+    </form>
+</div>
+</body>
+</html>
