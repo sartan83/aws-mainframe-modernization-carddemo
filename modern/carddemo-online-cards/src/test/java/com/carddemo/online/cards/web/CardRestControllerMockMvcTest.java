@@ -33,9 +33,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(
-        classes = CardDemoOnlineCardsTestApplication.class,
-        properties = "carddemo.online.cards.jpa-enabled=false")
+@SpringBootTest(classes = CardDemoOnlineCardsTestApplication.class)
 @AutoConfigureMockMvc
 class CardRestControllerMockMvcTest {
 
