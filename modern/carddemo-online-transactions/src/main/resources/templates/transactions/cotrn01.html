@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>CardDemo - View Transaction (COTRN01)</title>
+    <style>
+        body { font-family: monospace; background: #0d1117; color: #e6edf3; margin: 24px; }
+        .screen { max-width: 960px; margin: 0 auto; border: 1px solid #30363d; padding: 16px 20px; background: #161b22; }
+        .header { display: flex; justify-content: space-between; color: #58a6ff; margin-bottom: 12px; }
+        .titles { text-align: center; color: #d29922; font-weight: bold; }
+        .screen-title { text-align: center; margin: 12px 0; font-size: 1.1em; font-weight: bold; }
+        .field-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 20px; margin: 16px 0; }
+        .field-row { display: flex; gap: 8px; }
+        .label { color: #39c5cf; min-width: 140px; }
+        .value { color: #58a6ff; }
+        input[type="text"] { background: #0d1117; color: #3fb950; border: 1px solid #30363d; padding: 4px 6px; font-family: monospace; }
+        .msg-ERROR { color: #f85149; font-weight: bold; margin: 12px 0; min-height: 1.2em; }
+        .msg-SUCCESS { color: #3fb950; font-weight: bold; margin: 12px 0; min-height: 1.2em; }
+        .msg-INFO { color: #d29922; margin: 12px 0; min-height: 1.2em; }
+        .pf-keys { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+        button { background: #21262d; color: #d29922; border: 1px solid #30363d; padding: 6px 12px; font-family: monospace; cursor: pointer; }
+        button:hover { background: #30363d; }
+    </style>
+</head>
+<body>
+<div class="screen" id="cotrn01-screen">
+    <div class="header">
+        <div>
+            <div>Tran: <span th:text="${tranName}">CT01</span></div>
+            <div>Prog: <span th:text="${pgmName}">COTRN01C</span></div>
+        </div>
+        <div class="titles">
+            <div th:text="${title01}">AWS Mainframe Modernization</div>
+            <div th:text="${title02}">CardDemo</div>
+        </div>
+        <div>
+            <div>Date: <span th:text="${curDate}">01/01/26</span></div>
+            <div>Time: <span th:text="${curTime}">00:00:00</span></div>
+        </div>
+    </div>
+
+    <div class="screen-title">View Transaction</div>
+
+    <form method="post" th:action="@{/ui/cotrn01}" hx-post="/ui/cotrn01" hx-target="#cotrn01-screen" hx-swap="outerHTML">
+        <div style="margin: 12px 0;">
+            <label class="label" for="tranId">Enter Tran ID:</label>
+            <input type="text" id="tranId" name="tranId" maxlength="16" th:value="${searchTranId}"/>
+        </div>
+
+        <hr style="border-color: #30363d;"/>
+
+        <div class="field-grid" th:if="${transaction != null}">
+            <div class="field-row"><span class="label">Transaction ID:</span><span class="value" id="trnid" th:text="${transaction.tranId}"></span></div>
+            <div class="field-row"><span class="label">Card Number:</span><span class="value" id="cardnum" th:text="${transaction.cardNum}"></span></div>
+            <div class="field-row"><span class="label">Type CD:</span><span class="value" id="ttypcd" th:text="${transaction.tranTypeCd}"></span></div>
+            <div class="field-row"><span class="label">Category CD:</span><span class="value" id="tcatcd" th:text="${transaction.tranCatCd}"></span></div>
+            <div class="field-row"><span class="label">Source:</span><span class="value" id="trnsrc" th:text="${transaction.tranSource}"></span></div>
+            <div class="field-row"><span class="label">Amount:</span><span class="value" id="trnamt" th:text="${transaction.formattedAmt}"></span></div>
+            <div class="field-row" style="grid-column: span 2;"><span class="label">Description:</span><span class="value" id="tdesc" th:text="${transaction.tranDesc}"></span></div>
+            <div class="field-row"><span class="label">Orig Date:</span><span class="value" id="torigdt" th:text="${transaction.tranOrigTs}"></span></div>
+            <div class="field-row"><span class="label">Proc Date:</span><span class="value" id="tprocdt" th:text="${transaction.tranProcTs}"></span></div>
+            <div class="field-row"><span class="label">Merchant ID:</span><span class="value" id="mid" th:text="${transaction.merchantId}"></span></div>
+            <div class="field-row"><span class="label">Merchant Name:</span><span class="value" id="mname" th:text="${transaction.merchantName}"></span></div>
+            <div class="field-row"><span class="label">Merchant City:</span><span class="value" id="mcity" th:text="${transaction.merchantCity}"></span></div>
+            <div class="field-row"><span class="label">Merchant Zip:</span><span class="value" id="mzip" th:text="${transaction.merchantZip}"></span></div>
+        </div>
+
+        <div id="errmsg" th:class="${'msg-' + messageSeverity}" th:text="${message}"></div>
+
+        <div class="pf-keys">
+            <button type="submit" name="action" value="enter">ENTER=Fetch</button>
+            <button type="submit" name="action" value="pf3">F3=Back</button>
+            <button type="submit" name="action" value="pf4">F4=Clear</button>
+            <button type="submit" name="action" value="pf5">F5=Browse Tran.</button>
+        </div>
+    </form>
+</div>
+</body>
+</html>

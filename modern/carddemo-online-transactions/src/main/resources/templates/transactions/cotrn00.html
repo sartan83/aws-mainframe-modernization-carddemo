@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>CardDemo - List Transactions (COTRN00)</title>
+    <style>
+        body { font-family: monospace; background: #0d1117; color: #e6edf3; margin: 24px; }
+        .screen { max-width: 960px; margin: 0 auto; border: 1px solid #30363d; padding: 16px 20px; background: #161b22; }
+        .header { display: flex; justify-content: space-between; color: #58a6ff; margin-bottom: 12px; }
+        .titles { text-align: center; color: #d29922; font-weight: bold; }
+        .screen-title { display: flex; justify-content: space-between; margin: 12px 0; font-size: 1.1em; font-weight: bold; }
+        .search-bar { margin: 12px 0; color: #39c5cf; }
+        input[type="text"] { background: #0d1117; color: #3fb950; border: 1px solid #30363d; padding: 4px 6px; font-family: monospace; }
+        table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+        th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid #21262d; }
+        th { color: #e6edf3; }
+        td { color: #58a6ff; }
+        td.amount { text-align: right; }
+        .sel-input { width: 24px; text-align: center; }
+        .msg-ERROR { color: #f85149; font-weight: bold; margin: 12px 0; min-height: 1.2em; }
+        .msg-SUCCESS { color: #3fb950; font-weight: bold; margin: 12px 0; min-height: 1.2em; }
+        .msg-INFO { color: #d29922; margin: 12px 0; min-height: 1.2em; }
+        .hint { color: #8b949e; margin: 8px 0; }
+        .pf-keys { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+        button { background: #21262d; color: #d29922; border: 1px solid #30363d; padding: 6px 12px; font-family: monospace; cursor: pointer; }
+        button:hover { background: #30363d; }
+    </style>
+</head>
+<body>
+<div class="screen" id="cotrn00-screen">
+    <div class="header">
+        <div>
+            <div>Tran: <span th:text="${tranName}">CT00</span></div>
+            <div>Prog: <span th:text="${pgmName}">COTRN00C</span></div>
+        </div>
+        <div class="titles">
+            <div th:text="${title01}">AWS Mainframe Modernization</div>
+            <div th:text="${title02}">CardDemo</div>
+        </div>
+        <div>
+            <div>Date: <span th:text="${curDate}">01/01/26</span></div>
+            <div>Time: <span th:text="${curTime}">00:00:00</span></div>
+        </div>
+    </div>
+
+    <div class="screen-title">
+        <span>List Transactions</span>
+        <span>Page: <span id="pageNum" th:text="${page.pageNumber}">1</span></span>
+    </div>
+
+    <form method="post" th:action="@{/ui/cotrn00}" hx-post="/ui/cotrn00" hx-target="#cotrn00-screen" hx-swap="outerHTML">
+        <input type="hidden" name="firstTranId" th:value="${page.firstKey}"/>
+        <input type="hidden" name="lastTranId" th:value="${page.lastKey}"/>
+        <input type="hidden" name="pageNum" th:value="${page.pageNumber}"/>
+        <input type="hidden" name="hasNext" th:value="${page.hasNext}"/>
+
+        <div class="search-bar">
+            <label for="searchTranId">Search Tran ID:</label>
+            <input type="text" id="searchTranId" name="searchTranId" maxlength="16" th:value="${searchTranId}"/>
+        </div>
+
+        <table>
+            <thead>
+            <tr>
+                <th>Sel</th>
+                <th>Transaction ID</th>
+                <th>Date</th>
+                <th>Description</th>
+                <th style="text-align:right">Amount</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${page.items}">
+                <td>
+                    <input type="text" class="sel-input" name="sel" maxlength="1" aria-label="Select"/>
+                    <input type="hidden" name="rowTranId" th:value="${row.tranId}"/>
+                </td>
+                <td th:text="${row.tranId}">0000000000000001</td>
+                <td th:text="${row.origDate}">01/01/26</td>
+                <td th:text="${row.displayDescription}">Sample Transaction</td>
+                <td class="amount" th:text="${row.formattedAmount}">+00000010.00</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(page.items)}">
+                <td colspan="5">No transactions found.</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="hint">Type 'S' to View Transaction details from the list</div>
+        <div id="errmsg" th:class="${'msg-' + messageSeverity}" th:text="${message}"></div>
+
+        <div class="pf-keys">
+            <button type="submit" name="action" value="enter">ENTER=Continue</button>
+            <button type="submit" name="action" value="pf3">F3=Back</button>
+            <button type="submit" name="action" value="pf7">F7=Backward</button>
+            <button type="submit" name="action" value="pf8">F8=Forward</button>
+        </div>
+    </form>
+</div>
+</body>
+</html>

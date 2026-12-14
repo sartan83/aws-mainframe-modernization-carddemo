@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>CardDemo - Add Transaction (COTRN02)</title>
+    <style>
+        body { font-family: monospace; background: #0d1117; color: #e6edf3; margin: 24px; }
+        .screen { max-width: 960px; margin: 0 auto; border: 1px solid #30363d; padding: 16px 20px; background: #161b22; }
+        .header { display: flex; justify-content: space-between; color: #58a6ff; margin-bottom: 12px; }
+        .titles { text-align: center; color: #d29922; font-weight: bold; }
+        .screen-title { text-align: center; margin: 12px 0; font-size: 1.1em; font-weight: bold; }
+        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 20px; margin: 16px 0; }
+        .form-row { display: flex; align-items: center; gap: 8px; }
+        .label { color: #39c5cf; min-width: 140px; }
+        .hint { color: #58a6ff; font-size: 0.85em; }
+        input[type="text"] { background: #0d1117; color: #3fb950; border: 1px solid #30363d; padding: 4px 6px; font-family: monospace; }
+        .msg-ERROR { color: #f85149; font-weight: bold; margin: 12px 0; min-height: 1.2em; }
+        .msg-SUCCESS { color: #3fb950; font-weight: bold; margin: 12px 0; min-height: 1.2em; }
+        .msg-INFO { color: #d29922; margin: 12px 0; min-height: 1.2em; }
+        .pf-keys { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+        button { background: #21262d; color: #d29922; border: 1px solid #30363d; padding: 6px 12px; font-family: monospace; cursor: pointer; }
+        button:hover { background: #30363d; }
+    </style>
+</head>
+<body>
+<div class="screen" id="cotrn02-screen">
+    <div class="header">
+        <div>
+            <div>Tran: <span th:text="${tranName}">CT02</span></div>
+            <div>Prog: <span th:text="${pgmName}">COTRN02C</span></div>
+        </div>
+        <div class="titles">
+            <div th:text="${title01}">AWS Mainframe Modernization</div>
+            <div th:text="${title02}">CardDemo</div>
+        </div>
+        <div>
+            <div>Date: <span th:text="${curDate}">01/01/26</span></div>
+            <div>Time: <span th:text="${curTime}">00:00:00</span></div>
+        </div>
+    </div>
+
+    <div class="screen-title">Add Transaction</div>
+
+    <form method="post" th:action="@{/ui/cotrn02}" th:object="${form}" hx-post="/ui/cotrn02" hx-target="#cotrn02-screen" hx-swap="outerHTML">
+        <div class="form-grid">
+            <div class="form-row">
+                <label class="label" for="acctId">Enter Acct #:</label>
+                <input type="text" id="acctId" th:field="*{acctId}" maxlength="11"/>
+            </div>
+            <div class="form-row">
+                <label class="label" for="cardNum">(or) Card #:</label>
+                <input type="text" id="cardNum" th:field="*{cardNum}" maxlength="16"/>
+            </div>
+        </div>
+
+        <hr style="border-color: #30363d;"/>
+
+        <div class="form-grid">
+            <div class="form-row">
+                <label class="label" for="tranTypeCd">Type CD:</label>
+                <input type="text" id="tranTypeCd" th:field="*{tranTypeCd}" maxlength="2"/>
+            </div>
+            <div class="form-row">
+                <label class="label" for="tranCatCd">Category CD:</label>
+                <input type="text" id="tranCatCd" th:field="*{tranCatCd}" maxlength="4"/>
+            </div>
+            <div class="form-row">
+                <label class="label" for="tranSource">Source:</label>
+                <input type="text" id="tranSource" th:field="*{tranSource}" maxlength="10"/>
+            </div>
+            <div class="form-row">
+                <label class="label" for="tranAmt">Amount:</label>
+                <input type="text" id="tranAmt" th:field="*{tranAmt}" maxlength="12" placeholder="+00000100.00"/>
+                <span class="hint">(-99999999.99)</span>
+            </div>
+            <div class="form-row" style="grid-column: span 2;">
+                <label class="label" for="tranDesc">Description:</label>
+                <input type="text" id="tranDesc" th:field="*{tranDesc}" maxlength="60" style="width: 70%;"/>
+            </div>
+            <div class="form-row">
+                <label class="label" for="tranOrigDate">Orig Date:</label>
+                <input type="text" id="tranOrigDate" th:field="*{tranOrigDate}" maxlength="10" placeholder="YYYY-MM-DD"/>
+            </div>
+            <div class="form-row">
+                <label class="label" for="tranProcDate">Proc Date:</label>
+                <input type="text" id="tranProcDate" th:field="*{tranProcDate}" maxlength="10" placeholder="YYYY-MM-DD"/>
+            </div>
+            <div class="form-row">
+                <label class="label" for="merchantId">Merchant ID:</label>
+                <input type="text" id="merchantId" th:field="*{merchantId}" maxlength="9"/>
+            </div>
+            <div class="form-row">
+                <label class="label" for="merchantName">Merchant Name:</label>
+                <input type="text" id="merchantName" th:field="*{merchantName}" maxlength="30"/>
+            </div>
+            <div class="form-row">
+                <label class="label" for="merchantCity">Merchant City:</label>
+                <input type="text" id="merchantCity" th:field="*{merchantCity}" maxlength="25"/>
+            </div>
+            <div class="form-row">
+                <label class="label" for="merchantZip">Merchant Zip:</label>
+                <input type="text" id="merchantZip" th:field="*{merchantZip}" maxlength="10"/>
+            </div>
+        </div>
+
+        <div class="form-row" style="margin: 14px 0;">
+            <label class="label" style="min-width: auto;" for="confirm">You are about to add this transaction. Please confirm :</label>
+            <input type="text" id="confirm" th:field="*{confirm}" maxlength="1" style="width: 24px; text-align: center;"/>
+            <span>(Y/N)</span>
+        </div>
+
+        <div id="errmsg" th:class="${'msg-' + messageSeverity}" th:text="${message}"></div>
+
+        <div class="pf-keys">
+            <button type="submit" name="action" value="enter">ENTER=Continue</button>
+            <button type="submit" name="action" value="pf3">F3=Back</button>
+            <button type="submit" name="action" value="pf4">F4=Clear</button>
+            <button type="submit" name="action" value="pf5">F5=Copy Last Tran.</button>
+        </div>
+    </form>
+</div>
+</body>
+</html>
