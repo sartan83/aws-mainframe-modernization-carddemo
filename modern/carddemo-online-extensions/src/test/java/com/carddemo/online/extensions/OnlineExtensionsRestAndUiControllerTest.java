@@ -50,16 +50,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(
-        controllers = {
-                AuthorizationRestController.class,
-                AuthorizationUiController.class,
-                TransactionTypeRestController.class,
-                TransactionTypeUiController.class,
-                MqRestController.class
-        },
-        properties = "carddemo.extensions.jpa.enabled=false"
-)
+@WebMvcTest(controllers = {
+        AuthorizationRestController.class,
+        AuthorizationUiController.class,
+        TransactionTypeRestController.class,
+        TransactionTypeUiController.class,
+        MqRestController.class
+})
 @ContextConfiguration(classes = CardDemoOnlineExtensionsTestApplication.class)
 class OnlineExtensionsRestAndUiControllerTest {
 
