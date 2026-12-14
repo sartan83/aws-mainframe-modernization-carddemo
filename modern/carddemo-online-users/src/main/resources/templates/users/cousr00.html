@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>CardDemo - List Users (COUSR00)</title>
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+</head>
+<body>
+<div id="screen-container" th:fragment="screen" class="bms-screen" data-map="COUSR0A" data-tran="CU00">
+    <header class="bms-header">
+        <div>
+            <span>Tran: <strong th:text="${header.tranId}">CU00</strong></span>
+            <span th:text="${header.title01}">AWS Mainframe Modernization</span>
+            <span>Date: <strong th:text="${header.curDate}">01/01/26</strong></span>
+        </div>
+        <div>
+            <span>Prog: <strong th:text="${header.pgmName}">COUSR00C</strong></span>
+            <span th:text="${header.title02}">CardDemo</span>
+            <span>Time: <strong th:text="${header.curTime}">00:00:00</strong></span>
+        </div>
+    </header>
+
+    <div class="bms-subheader">
+        <h2>List Users</h2>
+        <span>Page: <strong th:text="${pageNumber}">1</strong></span>
+    </div>
+
+    <form method="post" th:action="@{/ui/cousr00}"
+          hx-post="/ui/cousr00" hx-target="#screen-container" hx-swap="outerHTML">
+        <div class="bms-search">
+            <label for="searchUserId">Search User ID:</label>
+            <input id="searchUserId" name="searchUserId" type="text" maxlength="8"
+                   th:value="${searchUserId}"/>
+            <button type="submit" name="action" value="enter">ENTER=Continue</button>
+        </div>
+
+        <table class="bms-table">
+            <thead>
+            <tr>
+                <th>Sel</th>
+                <th>User ID</th>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>Type</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="u : ${users}">
+                <td>
+                    <input type="text" name="sel" maxlength="1" size="2" aria-label="Select"/>
+                    <input type="hidden" name="rowUserId" th:value="${u.userId}"/>
+                </td>
+                <td th:text="${u.userId}">USER0001</td>
+                <td th:text="${u.firstName}">First</td>
+                <td th:text="${u.lastName}">Last</td>
+                <td th:text="${u.userType}">U</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <p class="bms-hint">Type 'U' to Update or 'D' to Delete a User from the list</p>
+
+        <div class="bms-message" th:if="${screen.message != null and !screen.message.isEmpty()}"
+             th:attr="data-severity=${screen.messageSeverity}"
+             th:text="${screen.message}"></div>
+
+        <footer class="bms-pfkeys">
+            <button type="submit" name="action" value="enter">ENTER=Continue</button>
+            <button type="submit" name="action" value="pf3">F3=Back</button>
+            <button type="submit" name="action" value="pf7">F7=Backward</button>
+            <button type="submit" name="action" value="pf8">F8=Forward</button>
+        </footer>
+    </form>
+</div>
+</body>
+</html>
