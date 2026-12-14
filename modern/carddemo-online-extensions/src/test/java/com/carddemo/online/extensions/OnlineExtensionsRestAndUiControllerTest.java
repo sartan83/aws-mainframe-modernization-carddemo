@@ -286,6 +286,36 @@ class OnlineExtensionsRestAndUiControllerTest {
                 .andExpect(content().string(containsString("Purchase")));
     }
 
+    @Test
+    void copau00RendersLookupFormWithoutAccountContext() throws Exception {
+        Map<String, Object> emptyFields = new LinkedHashMap<>();
+        emptyFields.put("tranId", "CPVS");
+        emptyFields.put("progName", "COPAUS0C");
+        emptyFields.put("curDate", "06/15/25");
+        emptyFields.put("curTime", "10:15:00");
+        emptyFields.put("rows", List.of());
+        emptyFields.put("page", 0);
+        emptyFields.put("totalPages", 0);
+        emptyFields.put("hasPrevious", false);
+        emptyFields.put("hasNext", false);
+
+        when(queryService.getSummaryScreen(eq(null), eq(0), any(CardDemoCommarea.class)))
+                .thenReturn(ScreenResponse.builder("COPAU00")
+                        .message("Please enter a valid Account ID")
+                        .messageSeverity(MessageSeverity.ERROR)
+                        .commarea(new CardDemoCommarea())
+                        .fields(emptyFields)
+                        .build());
+
+        mockMvc.perform(get("/ui/copau00"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("PENDING AUTHORIZATION SUMMARY (COPAU00)")))
+                .andExpect(content().string(containsString("id=\"acctId\"")))
+                .andExpect(content().string(containsString("ENTER=Lookup")))
+                .andExpect(content().string(containsString("Please enter a valid Account ID")))
+                .andExpect(content().string(containsString("No pending authorizations to display.")));
+    }
+
     private static Map<String, Object> sampleCopau00Fields() {
         Map<String, Object> fields = new LinkedHashMap<>();
         fields.put("tranId", "CPVS");
