@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>CardDemo - Access Denied</title>
+</head>
+<body>
+<div id="screen-container" class="bms-screen" data-status="403">
+    <h2>Access Denied</h2>
+    <p class="bms-message" data-severity="ERROR" th:text="${message}">Access denied. Admin privileges required...</p>
+    <a th:href="@{/ui/comen01}">Return to Main Menu</a>
+</div>
+</body>
+</html>
