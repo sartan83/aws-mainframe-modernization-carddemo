@@ -22,7 +22,7 @@
         <span><span th:text="${fields.curDate}"></span> <span th:text="${fields.curTime}"></span></span>
     </div>
 
-    <div class="grid" th:if="${fields.cardNum != null}">
+    <div class="grid" th:if="${fields['cardNum'] != null}">
         <div>Account ID: <strong th:text="${fields.acctId}"></strong></div>
         <div>Card Number: <strong th:text="${fields.cardNum}"></strong></div>
         <div>Auth Date: <strong th:text="${fields.authDate}"></strong></div>
@@ -49,7 +49,7 @@
          th:classappend="'msg-' + ${screen.messageSeverity}"
          th:text="${screen.message}"></div>
 
-    <div class="pf-bar" th:if="${fields.acctId != null}">
+    <div class="pf-bar" th:if="${fields['acctId'] != null}">
         <a th:href="@{/ui/copau00(acctId=${fields.acctId})}">F3=Back to Summary</a>
         <form method="post" th:action="@{/ui/copau01/fraud}" hx-post="/ui/copau01/fraud" hx-target="#copau01-screen" hx-select="#copau01-screen" hx-swap="outerHTML">
             <input type="hidden" name="acctId" th:value="${fields.acctId}"/>

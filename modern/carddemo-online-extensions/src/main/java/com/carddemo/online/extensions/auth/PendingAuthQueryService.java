@@ -63,6 +63,7 @@ public class PendingAuthQueryService {
         Map<String, Object> fields = baseHeaderFields("CPVS", "COPAUS0C");
 
         if (acctId == null || acctId <= 0) {
+            fields.put("acctId", "");
             fields.put("rows", List.of());
             fields.put("page", 0);
             fields.put("totalPages", 0);
