@@ -106,6 +106,12 @@ class PendingAuthAndFraudServiceTest {
 
         ScreenResponse pastBottom = queryService.getSummaryScreen(acctId, 5, new CardDemoCommarea());
         assertThat(pastBottom.getMessage()).contains("bottom of the page");
+
+        ScreenResponse noAcct = queryService.getSummaryScreen(null, 0, new CardDemoCommarea());
+        assertThat(noAcct.getNextScreen()).isEqualTo("COPAU00");
+        assertThat(noAcct.getFields().get("acctId")).isEqualTo("");
+        assertThat((List<?>) noAcct.getFields().get("rows")).isEmpty();
+        assertThat(noAcct.getMessage()).isEqualTo("Please enter a valid Account ID");
     }
 
     @Test

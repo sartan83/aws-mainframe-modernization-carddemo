@@ -28,11 +28,11 @@
 
     <form method="get" th:action="@{/ui/copau00}" hx-get="/ui/copau00" hx-target="#copau00-screen" hx-select="#copau00-screen" hx-swap="outerHTML">
         <label for="acctId">Account ID:</label>
-        <input id="acctId" name="acctId" type="number" th:value="${fields.acctId}" placeholder="00000000001"/>
+        <input id="acctId" name="acctId" type="number" th:value="${fields['acctId']}" placeholder="00000000001"/>
         <button type="submit">ENTER=Lookup</button>
     </form>
 
-    <div class="grid" th:if="${fields.custName != null}">
+    <div class="grid" th:if="${fields['custName'] != null}">
         <div>Customer: <strong th:text="${fields.custName}"></strong> (<span th:text="${fields.custId}"></span>)</div>
         <div>Account Status: <strong th:text="${fields.acctStatus}"></strong> | FICO: <span th:text="${fields.ficoScore}"></span></div>
         <div>Credit Limit: <strong th:text="${fields.creditLimit}"></strong> | Balance: <strong th:text="${fields.creditBalance}"></strong></div>
@@ -82,10 +82,10 @@
          th:text="${screen.message}"></div>
 
     <div class="pf-bar">
-        <a th:if="${fields.hasPrevious}"
-           th:href="@{/ui/copau00(acctId=${fields.acctId},page=${fields.page - 1})}">F7=Backward</a>
-        <a th:if="${fields.hasNext}"
-           th:href="@{/ui/copau00(acctId=${fields.acctId},page=${fields.page + 1})}">F8=Forward</a>
+        <a th:if="${fields['hasPrevious']}"
+           th:href="@{/ui/copau00(acctId=${fields['acctId']},page=${fields['page'] - 1})}">F7=Backward</a>
+        <a th:if="${fields['hasNext']}"
+           th:href="@{/ui/copau00(acctId=${fields['acctId']},page=${fields['page'] + 1})}">F8=Forward</a>
         <a th:href="@{/ui/cotrtli}">Transaction Types (COTRTLI)</a>
     </div>
 </div>

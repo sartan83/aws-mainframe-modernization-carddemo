@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Executes live GnuCOBOL ({@code cobc -std=ibm -fsign=EBCDIC}) + {@code faketime} golden-master runs
@@ -14,6 +15,13 @@ import java.util.List;
  * as well as {@code CBACT01C (READACCT)}.
  */
 final class GnuCobolGoldenRunner {
+
+    private static final List<Path> STANDARD_BIN_DIRS = List.of(
+            Path.of("/usr/bin"),
+            Path.of("/usr/local/bin"),
+            Path.of("/bin"),
+            Path.of("/opt/homebrew/bin")
+    );
 
     private GnuCobolGoldenRunner() {
     }
@@ -286,8 +294,10 @@ final class GnuCobolGoldenRunner {
                 assert res3.returncode == 0, f"CBTRN03C failed rc={res3.returncode}: {res3.stdout} {res3.stderr}"
                 """;
 
+        Path python3 = resolveExecutable("python3")
+                .orElseThrow(() -> new IllegalStateException("python3 executable not found in standard bin directories"));
         Process proc = new ProcessBuilder(
-                "python3", "-c", pyScript,
+                python3.toString(), "-c", pyScript,
                 repoRoot.toString(), workDir.toString(), fixedTime, parmDate)
                 .redirectErrorStream(true)
                 .start();
@@ -326,8 +336,10 @@ final class GnuCobolGoldenRunner {
                 res, outs = golden.smoke_cbact01c(work, fixed_time=fixed_time)
                 assert res.returncode == 0, f"CBACT01C rc={res.returncode} stderr={res.stderr}"
                 """;
+        Path python3 = resolveExecutable("python3")
+                .orElseThrow(() -> new IllegalStateException("python3 executable not found in standard bin directories"));
         Process proc = new ProcessBuilder(
-                "python3", "-c", pyScript, repoRoot.toString(), workDir.toString(), fixedTime)
+                python3.toString(), "-c", pyScript, repoRoot.toString(), workDir.toString(), fixedTime)
                 .redirectErrorStream(true)
                 .start();
         String output = new String(proc.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
@@ -339,11 +351,16 @@ final class GnuCobolGoldenRunner {
     }
 
     private static boolean isExecutableOnPath(String binary) {
-        try {
-            Process p = new ProcessBuilder("which", binary).start();
-            return p.waitFor() == 0;
-        } catch (Exception ex) {
-            return false;
+        return resolveExecutable(binary).isPresent();
+    }
+
+    private static Optional<Path> resolveExecutable(String binary) {
+        for (Path dir : STANDARD_BIN_DIRS) {
+            Path candidate = dir.resolve(binary);
+            if (Files.isRegularFile(candidate) && Files.isExecutable(candidate)) {
+                return Optional.of(candidate);
+            }
         }
+        return Optional.empty();
     }
 }
