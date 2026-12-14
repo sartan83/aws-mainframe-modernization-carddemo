@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>CardDemo - Pending Authorization Detail (COPAU01)</title>
+    <style>
+        body { font-family: monospace; background: #0d1117; color: #e6edf3; margin: 1.5rem; }
+        .screen { max-width: 960px; margin: 0 auto; border: 1px solid #30363d; padding: 1.25rem; background: #161b22; }
+        .hdr { display: flex; justify-content: space-between; border-bottom: 1px solid #30363d; padding-bottom: 0.5rem; margin-bottom: 1rem; }
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem 1.5rem; margin-bottom: 1rem; }
+        .msg-ERROR { color: #f85149; margin-top: 0.75rem; }
+        .msg-INFO, .msg-SUCCESS { color: #3fb950; margin-top: 0.75rem; }
+        .pf-bar { margin-top: 1rem; display: flex; gap: 0.75rem; flex-wrap: wrap; }
+        a, button { background: #21262d; color: #e6edf3; border: 1px solid #30363d; padding: 0.35rem 0.75rem; text-decoration: none; cursor: pointer; font-family: monospace; }
+    </style>
+</head>
+<body>
+<div class="screen" id="copau01-screen">
+    <div class="hdr">
+        <span>Tran: <strong th:text="${fields.tranId}">CPVD</strong> | Prog: <strong th:text="${fields.progName}">COPAUS1C</strong></span>
+        <span>PENDING AUTHORIZATION DETAIL (COPAU01)</span>
+        <span><span th:text="${fields.curDate}"></span> <span th:text="${fields.curTime}"></span></span>
+    </div>
+
+    <div class="grid" th:if="${fields.cardNum != null}">
+        <div>Account ID: <strong th:text="${fields.acctId}"></strong></div>
+        <div>Card Number: <strong th:text="${fields.cardNum}"></strong></div>
+        <div>Auth Date: <strong th:text="${fields.authDate}"></strong></div>
+        <div>Auth Time: <strong th:text="${fields.authTime}"></strong></div>
+        <div>Response: <strong th:text="${fields.authRespLabel}"></strong> (<span th:text="${fields.authRespCode}"></span>)</div>
+        <div>Reason: <strong th:text="${fields.authReason}"></strong></div>
+        <div>Auth Code: <strong th:text="${fields.authIdCode}"></strong></div>
+        <div>Amount: <strong th:text="${fields.transactionAmt}"></strong> (Approved: <span th:text="${fields.approvedAmt}"></span>)</div>
+        <div>POS Entry Mode: <strong th:text="${fields.posEntryMode}"></strong></div>
+        <div>Message Source: <strong th:text="${fields.messageSource}"></strong></div>
+        <div>MCC: <strong th:text="${fields.merchantCatgCode}"></strong></div>
+        <div>Card Expiry: <strong th:text="${fields.cardExpiryDate}"></strong></div>
+        <div>Auth Type: <strong th:text="${fields.authType}"></strong></div>
+        <div>Transaction ID: <strong th:text="${fields.transactionId}"></strong></div>
+        <div>Match Status: <strong th:text="${fields.matchStatus}"></strong></div>
+        <div>Fraud Status: <strong th:text="${fields.authFraud}"></strong></div>
+        <div>Merchant ID: <strong th:text="${fields.merchantId}"></strong></div>
+        <div>Merchant Name: <strong th:text="${fields.merchantName}"></strong></div>
+        <div>Merchant City/State: <strong th:text="${fields.merchantCity}"></strong>, <span th:text="${fields.merchantState}"></span></div>
+        <div>Merchant ZIP: <strong th:text="${fields.merchantZip}"></strong></div>
+    </div>
+
+    <div th:if="${screen.message != null and !screen.message.isEmpty()}"
+         th:classappend="'msg-' + ${screen.messageSeverity}"
+         th:text="${screen.message}"></div>
+
+    <div class="pf-bar" th:if="${fields.acctId != null}">
+        <a th:href="@{/ui/copau00(acctId=${fields.acctId})}">F3=Back to Summary</a>
+        <form method="post" th:action="@{/ui/copau01/fraud}" hx-post="/ui/copau01/fraud" hx-target="#copau01-screen" hx-select="#copau01-screen" hx-swap="outerHTML">
+            <input type="hidden" name="acctId" th:value="${fields.acctId}"/>
+            <input type="hidden" name="authDate9c" th:value="${fields.authDate9c}"/>
+            <input type="hidden" name="authTime9c" th:value="${fields.authTime9c}"/>
+            <button type="submit">F5=Mark/Remove Fraud</button>
+        </form>
+        <a th:href="@{/ui/copau01/next(acctId=${fields.acctId},authDate9c=${fields.authDate9c},authTime9c=${fields.authTime9c})}">F8=Next Auth</a>
+    </div>
+</div>
+</body>
+</html>

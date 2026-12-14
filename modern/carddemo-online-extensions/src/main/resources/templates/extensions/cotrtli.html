@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>CardDemo - List Transaction Types (COTRTLI)</title>
+    <style>
+        body { font-family: monospace; background: #0d1117; color: #e6edf3; margin: 1.5rem; }
+        .screen { max-width: 960px; margin: 0 auto; border: 1px solid #30363d; padding: 1.25rem; background: #161b22; }
+        .hdr { display: flex; justify-content: space-between; border-bottom: 1px solid #30363d; padding-bottom: 0.5rem; margin-bottom: 1rem; }
+        .search { display: flex; gap: 0.75rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; }
+        table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
+        th, td { border: 1px solid #30363d; padding: 0.4rem 0.6rem; text-align: left; }
+        th { background: #21262d; }
+        .msg-ERROR { color: #f85149; margin-top: 0.75rem; }
+        .msg-INFO, .msg-SUCCESS { color: #3fb950; margin-top: 0.75rem; }
+        .pf-bar { margin-top: 1rem; display: flex; gap: 0.75rem; flex-wrap: wrap; }
+        a, button { background: #21262d; color: #e6edf3; border: 1px solid #30363d; padding: 0.35rem 0.75rem; text-decoration: none; cursor: pointer; font-family: monospace; }
+        input { background: #0d1117; color: #e6edf3; border: 1px solid #30363d; padding: 0.35rem; font-family: monospace; }
+    </style>
+</head>
+<body>
+<div class="screen" id="cotrtli-screen">
+    <div class="hdr">
+        <span>Tran: <strong th:text="${fields.tranId}">CTLI</strong> | Prog: <strong th:text="${fields.progName}">COTRTLIC</strong></span>
+        <span>LIST TRANSACTION TYPES (COTRTLI)</span>
+        <span><span th:text="${fields.curDate}"></span> <span th:text="${fields.curTime}"></span></span>
+    </div>
+
+    <form class="search" method="get" th:action="@{/ui/cotrtli}" hx-get="/ui/cotrtli" hx-target="#cotrtli-screen" hx-select="#cotrtli-screen" hx-swap="outerHTML">
+        <label for="typeFilter">Type:</label>
+        <input id="typeFilter" name="typeFilter" maxlength="2" size="4" th:value="${fields.typeFilter}"/>
+        <label for="descFilter">Description (* wildcard):</label>
+        <input id="descFilter" name="descFilter" maxlength="50" size="30" th:value="${fields.descFilter}"/>
+        <button type="submit">ENTER=Filter</button>
+    </form>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Action</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Categories</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="row : ${fields.rows}">
+            <td>
+                <a th:href="@{/ui/cotrtup(tranType=${row.tranType})}">U</a>
+                <form style="display:inline" method="post" th:action="@{/ui/cotrtli}" hx-post="/ui/cotrtli" hx-target="#cotrtli-screen" hx-select="#cotrtli-screen" hx-swap="outerHTML">
+                    <input type="hidden" name="action" value="D"/>
+                    <input type="hidden" name="selectedType" th:value="${row.tranType}"/>
+                    <input type="hidden" name="typeFilter" th:value="${fields.typeFilter}"/>
+                    <input type="hidden" name="descFilter" th:value="${fields.descFilter}"/>
+                    <input type="hidden" name="page" th:value="${fields.page}"/>
+                    <button type="submit">D</button>
+                </form>
+            </td>
+            <td th:text="${row.tranType}"></td>
+            <td th:text="${row.tranTypeDesc}"></td>
+            <td th:text="${row.categoryCount}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(fields.rows)}">
+            <td colspan="4">No transaction types found.</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div th:if="${screen.message != null and !screen.message.isEmpty()}"
+         th:classappend="'msg-' + ${screen.messageSeverity}"
+         th:text="${screen.message}"></div>
+
+    <div class="pf-bar">
+        <a th:href="@{/ui/cotrtup}">F2=Add Transaction Type</a>
+        <a th:if="${fields.hasPrevious}"
+           th:href="@{/ui/cotrtli(typeFilter=${fields.typeFilter},descFilter=${fields.descFilter},page=${fields.page - 1})}">F7=Page Up</a>
+        <a th:if="${fields.hasNext}"
+           th:href="@{/ui/cotrtli(typeFilter=${fields.typeFilter},descFilter=${fields.descFilter},page=${fields.page + 1})}">F8=Page Down</a>
+        <a th:href="@{/ui/copau00}">Pending Authorizations (COPAU00)</a>
+    </div>
+</div>
+</body>
+</html>

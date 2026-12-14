@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>CardDemo - Transaction Type Maintenance (COTRTUP)</title>
+    <style>
+        body { font-family: monospace; background: #0d1117; color: #e6edf3; margin: 1.5rem; }
+        .screen { max-width: 960px; margin: 0 auto; border: 1px solid #30363d; padding: 1.25rem; background: #161b22; }
+        .hdr { display: flex; justify-content: space-between; border-bottom: 1px solid #30363d; padding-bottom: 0.5rem; margin-bottom: 1rem; }
+        .row { margin-bottom: 0.75rem; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { border: 1px solid #30363d; padding: 0.4rem 0.6rem; text-align: left; }
+        th { background: #21262d; }
+        .msg-ERROR { color: #f85149; margin-top: 0.75rem; }
+        .msg-INFO, .msg-SUCCESS { color: #3fb950; margin-top: 0.75rem; }
+        .pf-bar { margin-top: 1rem; display: flex; gap: 0.75rem; flex-wrap: wrap; }
+        a, button { background: #21262d; color: #e6edf3; border: 1px solid #30363d; padding: 0.35rem 0.75rem; text-decoration: none; cursor: pointer; font-family: monospace; }
+        input { background: #0d1117; color: #e6edf3; border: 1px solid #30363d; padding: 0.35rem; font-family: monospace; }
+    </style>
+</head>
+<body>
+<div class="screen" id="cotrtup-screen">
+    <div class="hdr">
+        <span>Tran: <strong th:text="${fields.tranId}">CTTU</strong> | Prog: <strong th:text="${fields.progName}">COTRTUPC</strong></span>
+        <span>TRANSACTION TYPE MAINTENANCE (COTRTUP)</span>
+        <span><span th:text="${fields.curDate}"></span> <span th:text="${fields.curTime}"></span></span>
+    </div>
+
+    <form method="post" th:action="@{/ui/cotrtup}" hx-post="/ui/cotrtup" hx-target="#cotrtup-screen" hx-select="#cotrtup-screen" hx-swap="outerHTML">
+        <div class="row">
+            <label for="tranType">Transaction Type Code (2 chars):</label>
+            <input id="tranType" name="tranType" maxlength="2" size="4" th:value="${fields.tranType}"/>
+        </div>
+        <div class="row">
+            <label for="tranTypeDesc">Description (max 50 chars):</label>
+            <input id="tranTypeDesc" name="tranTypeDesc" maxlength="50" size="50" th:value="${fields.tranTypeDesc}"/>
+        </div>
+        <div class="pf-bar">
+            <button type="submit" name="action" value="lookup">ENTER=Lookup</button>
+            <button type="submit" name="action" value="add">F2=Add</button>
+            <button type="submit" name="action" value="update">F5=Update</button>
+            <button type="submit" name="action" value="delete">F4=Delete</button>
+            <a th:href="@{/ui/cotrtli}">F3=Back to List</a>
+        </div>
+    </form>
+
+    <div th:if="${fields.categories != null and !#lists.isEmpty(fields.categories)}">
+        <h3>Dependent Transaction Categories (trancatg)</h3>
+        <table>
+            <thead>
+            <tr>
+                <th>Type</th>
+                <th>Category Code</th>
+                <th>Category Description</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="cat : ${fields.categories}">
+                <td th:text="${cat.tranType}"></td>
+                <td th:text="${cat.tranCatCd}"></td>
+                <td th:text="${cat.tranCatTypeDesc}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div th:if="${screen.message != null and !screen.message.isEmpty()}"
+         th:classappend="'msg-' + ${screen.messageSeverity}"
+         th:text="${screen.message}"></div>
+</div>
+</body>
+</html>

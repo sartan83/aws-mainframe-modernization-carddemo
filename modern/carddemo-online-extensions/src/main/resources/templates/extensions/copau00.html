@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>CardDemo - Pending Authorization Summary (COPAU00)</title>
+    <style>
+        body { font-family: monospace; background: #0d1117; color: #e6edf3; margin: 1.5rem; }
+        .screen { max-width: 960px; margin: 0 auto; border: 1px solid #30363d; padding: 1.25rem; background: #161b22; }
+        .hdr { display: flex; justify-content: space-between; border-bottom: 1px solid #30363d; padding-bottom: 0.5rem; margin-bottom: 1rem; }
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem 1.5rem; margin-bottom: 1rem; }
+        table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
+        th, td { border: 1px solid #30363d; padding: 0.4rem 0.6rem; text-align: left; }
+        th { background: #21262d; }
+        .msg-ERROR { color: #f85149; margin-top: 0.75rem; }
+        .msg-INFO, .msg-SUCCESS { color: #58a6ff; margin-top: 0.75rem; }
+        .pf-bar { margin-top: 1rem; display: flex; gap: 0.75rem; flex-wrap: wrap; }
+        a, button { background: #21262d; color: #e6edf3; border: 1px solid #30363d; padding: 0.35rem 0.75rem; text-decoration: none; cursor: pointer; font-family: monospace; }
+        input { background: #0d1117; color: #e6edf3; border: 1px solid #30363d; padding: 0.35rem; font-family: monospace; }
+    </style>
+</head>
+<body>
+<div class="screen" id="copau00-screen">
+    <div class="hdr">
+        <span>Tran: <strong th:text="${fields.tranId}">CPVS</strong> | Prog: <strong th:text="${fields.progName}">COPAUS0C</strong></span>
+        <span>PENDING AUTHORIZATION SUMMARY (COPAU00)</span>
+        <span><span th:text="${fields.curDate}"></span> <span th:text="${fields.curTime}"></span></span>
+    </div>
+
+    <form method="get" th:action="@{/ui/copau00}" hx-get="/ui/copau00" hx-target="#copau00-screen" hx-select="#copau00-screen" hx-swap="outerHTML">
+        <label for="acctId">Account ID:</label>
+        <input id="acctId" name="acctId" type="number" th:value="${fields.acctId}" placeholder="00000000001"/>
+        <button type="submit">ENTER=Lookup</button>
+    </form>
+
+    <div class="grid" th:if="${fields.custName != null}">
+        <div>Customer: <strong th:text="${fields.custName}"></strong> (<span th:text="${fields.custId}"></span>)</div>
+        <div>Account Status: <strong th:text="${fields.acctStatus}"></strong> | FICO: <span th:text="${fields.ficoScore}"></span></div>
+        <div>Credit Limit: <strong th:text="${fields.creditLimit}"></strong> | Balance: <strong th:text="${fields.creditBalance}"></strong></div>
+        <div>Cash Limit: <strong th:text="${fields.cashLimit}"></strong> | Cash Bal: <strong th:text="${fields.cashBalance}"></strong></div>
+        <div>Approved: <strong th:text="${fields.approvedAuthCnt}">0</strong> ($<span th:text="${fields.approvedAuthAmt}">0.00</span>)</div>
+        <div>Declined: <strong th:text="${fields.declinedAuthCnt}">0</strong> ($<span th:text="${fields.declinedAuthAmt}">0.00</span>)</div>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Sel</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Card Number</th>
+            <th>Type</th>
+            <th>Response</th>
+            <th>Match</th>
+            <th>Amount</th>
+            <th>Merchant</th>
+            <th>Fraud</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="row : ${fields.rows}">
+            <td>
+                <a th:href="@{/ui/copau01(acctId=${row.acctId},authDate9c=${row.authDate9c},authTime9c=${row.authTime9c})}">S</a>
+            </td>
+            <td th:text="${row.authDate}"></td>
+            <td th:text="${row.authTime}"></td>
+            <td th:text="${row.cardNum}"></td>
+            <td th:text="${row.authType}"></td>
+            <td th:text="${row.response}"></td>
+            <td th:text="${row.matchStatus}"></td>
+            <td th:text="${row.transactionAmt}"></td>
+            <td th:text="${row.merchantName}"></td>
+            <td th:text="${row.authFraud}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(fields.rows)}">
+            <td colspan="10">No pending authorizations to display.</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div th:if="${screen.message != null and !screen.message.isEmpty()}"
+         th:classappend="'msg-' + ${screen.messageSeverity}"
+         th:text="${screen.message}"></div>
+
+    <div class="pf-bar">
+        <a th:if="${fields.hasPrevious}"
+           th:href="@{/ui/copau00(acctId=${fields.acctId},page=${fields.page - 1})}">F7=Backward</a>
+        <a th:if="${fields.hasNext}"
+           th:href="@{/ui/copau00(acctId=${fields.acctId},page=${fields.page + 1})}">F8=Forward</a>
+        <a th:href="@{/ui/cotrtli}">Transaction Types (COTRTLI)</a>
+    </div>
+</div>
+</body>
+</html>
