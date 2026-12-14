@@ -1,0 +1,6 @@
+# Generated synthetic datasets (CSV, dailytran.txt, load.sql, manifest.json)
+data/
+# Ephemeral k6 summary outputs
+results/
+__pycache__/
+*.pyc
