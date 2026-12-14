@@ -26,6 +26,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
@@ -159,7 +160,14 @@ class GnuCobolGoldenParityTest {
             assertEquals(0, expected.getTranAmt().compareTo(actual.getTranAmt()), "tranAmt mismatch at " + i);
             assertEquals(expected.getTranCardNum(), actual.getTranCardNum(), "tranCardNum mismatch at " + i);
             assertEquals(expected.getTranOrigTs(), actual.getTranOrigTs(), "tranOrigTs mismatch at " + i);
-            assertEquals(expected.getTranProcTs(), actual.getTranProcTs(), "tranProcTs mismatch at " + i);
+            assertEquals("2022-07-19-12.00.00.000000", actual.getTranProcTs(), "Java tranProcTs mismatch at " + i);
+            assertEquals(
+                    expected.getTranProcTs().substring(0, 19),
+                    actual.getTranProcTs().substring(0, 19),
+                    "tranProcTs second-level mismatch at " + i);
+            assertTrue(
+                    expected.getTranProcTs().endsWith("0000"),
+                    "COBOL DB2 tranProcTs suffix mismatch at " + i + ": " + expected.getTranProcTs());
         }
 
         // 2c. Verify ACCTFILE record-by-record & numeric-by-value

@@ -18,10 +18,8 @@ import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.batch.core.step.builder.StepBuilder;
 import org.springframework.batch.item.ExecutionContext;
 import org.springframework.batch.repeat.RepeatStatus;
-import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.transaction.PlatformTransactionManager;
 
 import java.nio.file.Path;
@@ -37,8 +35,6 @@ import java.util.List;
  * </ul>
  */
 @Configuration
-@EntityScan(basePackages = "com.carddemo.data.entity")
-@EnableJpaRepositories(basePackages = "com.carddemo.data.repository")
 public class BatchPostingJobConfig {
 
     public static final String JOB_TRANBKP = "tranbkpJob";
